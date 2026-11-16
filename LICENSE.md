@@ -18,7 +18,7 @@ The sample data files in `samples/` are provided under the [Creative Commons Att
 
 ### Data sources
 
-Sample data is derived from public web sources (136,682 perfumes in v5.12).
+Sample data is derived from public web sources (144,452 perfumes in v5.21).
 
 All sample content is provided for educational and research use. For commercial use or full dataset access, contact via [fragdb.net](https://fragdb.net).
 
@@ -52,7 +52,7 @@ SOFTWARE.
 
 ## Full Database
 
-The full FragDB database (134K+ perfumes, plus 4.9M+ UGC parquet rows and additional material) is a commercial product and is NOT covered by the sample licenses above.
+The full FragDB database (144K+ perfumes, plus 5.3M+ UGC parquet rows and additional material) is a commercial product and is NOT covered by the sample licenses above.
 
 ### Commercial License Tiers
 
