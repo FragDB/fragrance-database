@@ -5,6 +5,33 @@ All notable changes to the FragDB database will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.22.0] - 2026-11-19
+
+### Changed
+- Fragrances: 144,452 → **145,426** (+974 added, none removed)
+- Brands: 8,537 → **8,583** (+46)
+- Perfumers: 3,209 → **3,218** (+9)
+- Notes: 2,633 → **2,638** (+5) — `n2715` Ambertonic™ (IFF), `n2716` Capim Dourado, `n2717` Endorphinoflor ®, `n2718` Hongyu Tea, `n2719` Wool Scarf
+- Incremental release: the source was crawled for new pages on 2026-11-19 and only the new pages were read. The 144,452 fragrance records carried over from v5.21 are unchanged, still as of the full crawl of 2026-11-09
+- Photos: 643,197 → **644,614**
+- Companion parquet refreshed: user reviews 5,064,371 → **5,066,033** (+1,662, all English; the other 22 languages keep their v5.21 row counts); editorial articles 26,048 → **26,139** (+91); news comments 281,566 → **282,443** (+877)
+- Perfumers: 2 existing perfumers gained a `photo_url`. Perfumers with a photo: 1,433 → **1,444** (2 existing + 9 new). No other column of an existing perfumer changed
+- Brands: the display name of 6 brands now matches the name on the source's perfume pages, which `fragrances.csv` already carried in its `brand` column — for example `b855` Caswell Massey → **Caswell-Massey**, `b3759` Matiere Premiere → **Matière Première**. Brand ids are unchanged. No brand pages folded in this release; `brands.csv` still has 14 names carried by more than one id
+- No previously published perfume changed brand
+- Count columns (`brand_count`, `perfumes_count`, `fragrance_count`) re-counted
+- Derived figures re-measured against the v5.22 files: review coverage 68.4% → **67.9%** (most of the new fragrances are recent launches without reviews yet), PID references 127,938 → **128,381** (178 point to perfumes no longer in the catalogue), archived article share 59.3% → **59.1%**, reply rate 5.7% → **5.8%**
+
+### Fixed
+- Note translations: 1,014 `note_name_<lang>` cells in 88 notes had carried the translation of a related note that shares its page at the source (for example `n14` Chinese Jasmine showed the word for Jasmine, `n77` Amalfi Lemon the word for lemon peel). 49 notes were corrected in 13 to 22 languages each, 39 notes in one language (38 Turkish, 1 Italian). No languages added or removed; no note ids or English names changed
+- Another 23 `note_name_<lang>` cells in 6 notes changed as well: `n2014` Coconut Milk in 18 languages (it had shown the translation of Coconut), and one cell each in `n324` Aquatic notes, `n2119` Guaiac Wood and `n2391` Rose de Mai (Turkish), `n2480` Vanilla and `n2564` Woody Notes (Dutch)
+- The 16 articles that v5.21 shipped without a publication date (NID 26,542 and above) are now dated
+
+### Known gaps
+- 26 of the 29 newest articles (NID 26,622 and above) have `date_unix = 0`: the source adds the date to the article page a few days after publication, and the next news refresh picks it up. 10,655 of 10,681 non-archived articles (99.8%) are dated
+
+### Unchanged
+- Schema: every CSV header and parquet schema is identical between v5.21 and v5.22, so the 10-record previews in `samples/` are byte-identical
+
 ## [5.21.0] - 2026-11-09
 
 ### Changed
