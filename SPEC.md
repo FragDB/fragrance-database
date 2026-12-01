@@ -1,6 +1,6 @@
 # Fragrantika News & Comments Datasets — Technical Specification
 
-**Snapshot date:** 2026-11-19 (v5.22)
+**Snapshot date:** 2026-12-01 (v5.23)
 **Source:** `fragrantica.com` and 22 localized domains (`fragrantica.de`, `fragrantica.ru`, etc.)
 **Format:** Apache Parquet (Zstandard compression)
 **Total combined size:** ~1.57 GB on disk
@@ -23,15 +23,15 @@ existing perfume/brand/perfumer DBs via primary keys.
 
 | Dataset | Rows | Compressed Size | Distinct entities |
 |---|---:|---:|---:|
-| `comments.parquet` | 5,066,033 | 1.42 GB | 98,785 perfumes, 23 languages |
-| `news.parquet` | 26,139 articles | 116 MB | NID 1..26650 |
-| `news_comments.parquet` | 282,443 | 37 MB | 23,352 articles with comments |
+| `comments.parquet` | 5,067,950 | 1.42 GB | 98,805 perfumes, 23 languages |
+| `news.parquet` | 26,236 articles | 117 MB | NID 1..26746 |
+| `news_comments.parquet` | 283,583 | 38 MB | 23,442 articles with comments |
 
 All three datasets share the same identifier conventions used by the
 existing perfume/brand/perfumer databases:
 
 - **PID** (`int32`) — unique perfume identifier; matches `merged_database.PID`.
-- **NID** (`int32`) — unique news article identifier (1..26650 range).
+- **NID** (`int32`) — unique news article identifier (1..26746 range).
 - **lang** (`string`) — ISO 639-1 language code identifying which Fragrantika
   domain the content was sourced from. Each domain hosts independent
   user-generated content (reviews are not translations of one another).
@@ -59,16 +59,16 @@ or syndication.
 
 ### 2.2 Volumetrics
 
-- **Total rows:** 5,066,033
-- **Distinct PIDs covered:** 98,785 — 98,772 of the 145,426 perfumes in `fragrances.csv` (67.9%), plus 13 perfumes no longer in the catalogue; the remaining 46,654 perfumes have zero reviews
-- **PID range:** 1 — 147,982
+- **Total rows:** 5,067,950
+- **Distinct PIDs covered:** 98,805 — 98,792 of the 146,435 perfumes in `fragrances.csv` (67.5%), plus 13 perfumes no longer in the catalogue; the remaining 47,643 perfumes have zero reviews
+- **PID range:** 1 — 149,040
 - **Languages:** 23 (full list in §2.3)
 
 ### 2.3 Language distribution
 
 | Lang | Code | Comments | Distinct PIDs |
 |---|---|---:|---:|
-| English | `en` | 1,956,873 | 82,295 (57% of perfumes) |
+| English | `en` | 1,958,790 | 82,315 (56% of perfumes) |
 | Russian | `ru` | 938,870 | 55,094 |
 | Portuguese (Brazilian) | `pt` | 283,681 | 23,258 |
 | Spanish | `es` | 245,951 | 28,294 |
@@ -100,7 +100,7 @@ two distinct reviews; both are included.
 ### 2.4 ID generation
 
 `comment_id` is content-derived (sha1-based), giving three properties:
-- **Globally unique** across all 5.0M rows (0 collisions in v5.22).
+- **Globally unique** across all 5.0M rows (0 collisions in v5.23).
 - **Stable across re-scrapes**: re-fetching the same comment yields the same
   ID. Useful for incremental updates and joining with downstream tables.
 - **Idempotent dedup key**: `(nid, comment_id)` and `comment_id` alone are
@@ -111,14 +111,14 @@ two distinct reviews; both are included.
 ## 3. Dataset 2: `news.parquet`
 
 Editorial articles from `fragrantica.com/news/` (English-only). Covers the
-entire archive 2008-2026 (NID 1..26650), including both archived legacy
+entire archive 2008-2026 (NID 1..26746), including both archived legacy
 articles and modern editorial content.
 
 ### 3.1 Schema (16 fields)
 
 | # | Field | Type | NULL? | Description |
 |---:|---|---|---|---|
-| 1 | `nid` | `int32` | NO | News article ID. Range 1..26650. |
+| 1 | `nid` | `int32` | NO | News article ID. Range 1..26746. |
 | 2 | `title` | `string` | NO | Article title. Plain text, HTML entities decoded. |
 | 3 | `category` | `string` | NO | Editorial category (e.g., `New Fragrances`, `Fragrance Reviews`, `Interviews`). 30+ distinct values. Top 10 in §3.4. |
 | 4 | `author` | `string` | YES | Comma-separated list of author names (multi-author articles common). |
@@ -129,7 +129,7 @@ articles and modern editorial content.
 | 9 | `article_images` | `string` | NO | **JSON-encoded array** of all image URLs in the article body. Use `json.loads(field)` → `list[str]`. Empty array `'[]'` if none. |
 | 10 | `url` | `string` | NO | Canonical article URL (e.g., `https://www.fragrantica.com/news/x-12345.html`). |
 | 11 | `is_archived` | `bool` | NO | `True` if article is in Fragrantika's legacy/archived corpus (older HTML template, often missing publication date — see §3.5). |
-| 12 | `related_pids` | `string` | NO | **JSON-encoded array** of PIDs (as decimal strings) referenced in the article. Foreign key → `merged_database.PID`. 178 of 128,381 references (0.14%) point to perfumes no longer in the catalogue. |
+| 12 | `related_pids` | `string` | NO | **JSON-encoded array** of PIDs (as decimal strings) referenced in the article. Foreign key → `merged_database.PID`. 178 of 128,869 references (0.14%) point to perfumes no longer in the catalogue. |
 | 13 | `related_brands` | `string` | NO | **JSON-encoded array** of brand names. Informational metadata; see §5.4 for canonical resolution. |
 | 14 | `related_perfumers` | `string` | NO | **JSON-encoded array** of perfumer names with diacritics preserved (e.g., `François Demachy`, `Carlos Benaïm`). Informational; see §5.5. |
 | 15 | `comments_count` | `int32` | NO | Count of comments in `news_comments.parquet` matching this NID. |
@@ -137,11 +137,11 @@ articles and modern editorial content.
 
 ### 3.2 Volumetrics
 
-- **Total rows:** 26,139 articles
-- **NID range:** 1 — 26,650 (511 NIDs in that range are absent from the source)
-- **Archived:** 15,458 / 26,139 (59.1%)
-- **Non-archived:** 10,681 / 26,139 (40.9%)
-- **With publication date (`date_unix > 0`):** 15,346 (58.7%)
+- **Total rows:** 26,236 articles
+- **NID range:** 1 — 26,746 (510 NIDs in that range are absent from the source)
+- **Archived:** 15,458 / 26,236 (58.9%)
+- **Non-archived:** 10,778 / 26,236 (41.1%)
+- **With publication date (`date_unix > 0`):** 15,448 (58.9%)
 
 ### 3.3 List-fields format note
 
@@ -161,13 +161,13 @@ the int `704`). Cast as needed when joining.
 
 | Category | Articles | % |
 |---|---:|---:|
-| New Fragrances | 8,831 | 33.8% |
-| Fragrance Reviews | 6,320 | 24.2% |
-| Niche Perfumery | 2,637 | 10.1% |
-| Art Books Events | 1,671 | 6.4% |
-| Columns | 1,508 | 5.8% |
-| Fragrant Horoscope | 881 | 3.4% |
-| Fragrance News | 857 | 3.3% |
+| New Fragrances | 8,839 | 33.7% |
+| Fragrance Reviews | 6,368 | 24.3% |
+| Niche Perfumery | 2,642 | 10.1% |
+| Art Books Events | 1,677 | 6.4% |
+| Columns | 1,520 | 5.8% |
+| Fragrant Horoscope | 883 | 3.4% |
+| Fragrance News | 864 | 3.3% |
 | Interviews | 696 | 2.7% |
 | Vintages | 458 | 1.8% |
 | Raw Materials | 398 | 1.5% |
@@ -176,7 +176,7 @@ Remaining 1,882 articles span 35 smaller categories.
 
 ### 3.5 Date coverage
 
-`date_unix == 0` for 10,793 articles (41.3%). Distribution by NID range:
+`date_unix == 0` for 10,788 articles (41.1%). Distribution by NID range:
 
 | NID range | Articles | with date | % | archived % |
 |---|---:|---:|---:|---:|
@@ -185,17 +185,17 @@ Remaining 1,882 articles span 35 smaller categories.
 | 10,001 — 15,000 | 4,905 | 3,837 | 78.2% | 100% |
 | 15,001 — 20,000 | 4,915 | 4,915 | 100% | 17.3% |
 | 20,001 — 25,000 | 4,971 | 4,971 | 100% | 0% |
-| 25,001 — 26,650 | 1,647 | 1,621 | 98.4% | 0% |
+| 25,001 — 26,746 | 1,744 | 1,723 | 98.8% | 0% |
 
-Of the 10,793 articles without date, 10,767 come from the archived legacy
+Of the 10,788 articles without date, 10,767 come from the archived legacy
 template: 9,699 in NIDs 1–10,000 (all but 2 of the 9,701 there) and 1,068 in
 NIDs 10,001–15,000 (the remaining 22% of that range — the other 78% have
 recoverable visible-text dates). Fragrantika's old archived HTML does not
 embed any date marker (no `<time>`, no `<meta>`, no visible date string)
 for these. This is an upstream HTML limitation, not a parser issue.
-The other 26 are the newest non-archived articles (26 of the 29 with NID 26,622 and above): the
+The other 21 are the newest non-archived articles (21 of the 28 with NID 26,719 and above): the
 source adds the date to the article page a few days after publication, and the next news refresh picks it up.
-**Of the 10,681 non-archived articles, 10,655 have `date_unix` populated.**
+**Of the 10,778 non-archived articles, 10,757 have `date_unix` populated.**
 
 ---
 
@@ -216,13 +216,13 @@ Fragrantika uses on perfume pages.
 | 6 | `text` | `string` | NO | Comment body, plain text. |
 | 7 | `avatar_url` | `string` | NO | Full URL to author avatar (Fragrantika CDN). |
 | 8 | `gradient` | `string` | NO | CSS class for color badge (same scheme as `comments.parquet.gradient_class`). |
-| 9 | `is_reply` | `bool` | NO | `True` if this comment is a reply to another comment (threaded discussion); `False` for root comments. 5.8% of rows are replies (16,344 / 282,443). |
+| 9 | `is_reply` | `bool` | NO | `True` if this comment is a reply to another comment (threaded discussion); `False` for root comments. 5.8% of rows are replies (16,524 / 283,583). |
 
 ### 4.2 Volumetrics
 
-- **Total rows:** 282,443
-- **Distinct NIDs:** 23,352 (89.3% of articles have at least one comment)
-- **Replies:** 16,344 (5.8%)
+- **Total rows:** 283,583
+- **Distinct NIDs:** 23,442 (89.4% of articles have at least one comment)
+- **Replies:** 16,524 (5.8%)
 - **Average comments per article (in articles with comments):** 12.1
 
 ---
@@ -236,7 +236,7 @@ existing perfume/brand/perfumer DBs.
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│   merged_database.csv  (existing, 145,426 perfumes)   │
+│   merged_database.csv  (existing, 146,435 perfumes)   │
 │   ─────────────────────                                │
 │   PID   ←──────────────────────┐                       │
 │   Brand                        │                       │
@@ -294,7 +294,7 @@ angel_reviews = c.filter(pc.and_(pc.equal(c['pid'], 704),
 ### 5.3 Linking news to perfumes (related_pids)
 
 Foreign key: **`news.related_pids → merged_database.PID`** — JSON-array
-field; 128,381 references, of which 178 (0.14%) point to perfumes no longer in the catalogue.
+field; 128,869 references, of which 178 (0.14%) point to perfumes no longer in the catalogue.
 
 ```sql
 -- All news mentioning Aventus (PID 9828):
@@ -470,7 +470,7 @@ The datasets passed a multi-track validation audit (full report:
 |---|:---:|
 | Duplicate rows by primary key (all 3 datasets) | 0 |
 | FK integrity (`comments.pid → PID`) | 66 rows on 13 perfumes no longer in the catalogue |
-| FK integrity (`news.related_pids → PID`) | 178 of 128,381 refs point to perfumes no longer in the catalogue |
+| FK integrity (`news.related_pids → PID`) | 178 of 128,869 refs point to perfumes no longer in the catalogue |
 | FK integrity (`news_comments.nid → nid`) | 0 orphans |
 | `comment_id` global uniqueness (`comments.parquet`) | 0 collisions over 5.0M rows |
 | HTML/CSS pollution in text fields | 0 |
@@ -478,7 +478,7 @@ The datasets passed a multi-track validation audit (full report:
 | Mojibake / replacement char (U+FFFD) | 0 |
 | Language attribution accuracy (langdetect on sample) | >95% per language |
 | `news_comments.date_unix > 0` populated | 100% |
-| `news.date_unix > 0` populated (non-archived) | 99.8% (10,655 / 10,681) |
+| `news.date_unix > 0` populated (non-archived) | 99.8% (10,757 / 10,778) |
 
 ### 7.1 Provenance
 
@@ -492,15 +492,15 @@ to deterministic comment IDs (§2.4).
 
 ## 8. Known limitations (transparent disclosure)
 
-1. **News articles without dates (10,793 / 26,139 = 41.3%).**
+1. **News articles without dates (10,788 / 26,236 = 41.1%).**
    Fragrantika's archived HTML template does not embed any date marker
    (`<time>`, meta tag, or visible string). For these articles, `date_unix`
    is `0`. The archived no-date subset is concentrated in NIDs 1–15,000: 9,699 of
    9,701 archived articles in NIDs 1–10,000 and 1,068 of 4,905 in NIDs
    10,001–15,000. (852 archived articles in NIDs 15,001–20,000 do have
-   dates.) In addition, 26 of the 29 newest non-archived articles (NID 26,622 and above)
+   dates.) In addition, 21 of the 28 newest non-archived articles (NID 26,719 and above)
    carry no date yet — the source adds it a few days after publication and the next
-   news refresh picks it up; the remaining 10,655 of 10,681 non-archived articles are dated.
+   news refresh picks it up; the remaining 10,757 of 10,778 non-archived articles are dated.
 
 2. **`related_brands` matching gap (~12%).** Fragrantika has renamed
    ~50 brands over the years (e.g., `Christian Dior → Dior`); the captured
@@ -627,9 +627,9 @@ trace and confirm relational integrity.
 
 | Field | Value |
 |---|---|
-| Snapshot date | 2026-11-19 (v5.22) |
-| Comments PID range | 1 — 147,982 |
-| News NID range | 1 — 26,650 |
+| Snapshot date | 2026-12-01 (v5.23) |
+| Comments PID range | 1 — 149,040 |
+| News NID range | 1 — 26,746 |
 | Schema version | v1 (8 / 16 / 9 fields respectively) |
 | Compression | zstd |
 | Format | Parquet 2.x |

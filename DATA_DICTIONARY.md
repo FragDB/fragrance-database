@@ -1,15 +1,15 @@
 # FragDB v5 — Data Dictionary
 
-Generated: 2026-07-10 · record counts: v5.22 (2026-11-19)
+Generated: 2026-07-10 · record counts: v5.23 (2026-12-01)
 
 ## Overview
 
 | File | Records | Fields |
 |------|---------|--------|
-| fragrances.csv | 145,426 | 30 |
-| brands.csv | 8,583 | 54 |
-| perfumers.csv | 3,218 | 42 |
-| notes.csv | 2,638 | 55 |
+| fragrances.csv | 146,435 | 30 |
+| brands.csv | 8,678 | 54 |
+| perfumers.csv | 3,253 | 42 |
+| notes.csv | 2,663 | 55 |
 | accords.csv | 92 | 27 |
 | translations.csv | 34 | 25 |
 
@@ -222,8 +222,8 @@ The Full Database bundle (all tiers except $200 Core) includes three Apache Parq
 
 | File | Rows | Fields | Foreign key |
 |------|------|--------|-------------|
-| `comments.parquet` | 5,066,033 | 8 | `pid` → `fragrances.csv` |
-| `news.parquet` | 26,139 | 16 | `related_pids[]` → `fragrances.csv` |
-| `news_comments.parquet` | 282,443 | 9 | `nid` → `news.parquet` |
+| `comments.parquet` | 5,067,950 | 8 | `pid` → `fragrances.csv` |
+| `news.parquet` | 26,236 | 16 | `related_pids[]` → `fragrances.csv` |
+| `news_comments.parquet` | 283,583 | 9 | `nid` → `news.parquet` |
 
 These do not duplicate any CSV columns; they extend the catalog with user-generated content and editorial archive linked via PID.

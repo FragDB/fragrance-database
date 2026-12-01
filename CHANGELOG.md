@@ -5,6 +5,33 @@ All notable changes to the FragDB database will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.23.0] - 2026-12-01
+
+### Changed
+- Fragrances: 145,426 → **146,435** (+1,009 added, none removed)
+- Brands: 8,583 → **8,678** (+95)
+- Perfumers: 3,218 → **3,253** (+35)
+- Notes: 2,638 → **2,663** (+25) — `n2720`–`n2744`: 9 notes new at the source (for example Electricity, Detergent, Guava Leaf, Encaustic Wax) and 16 new names of existing source notes (for example Orris Butter, Robusta Coffee, Virginia Tobacco, Brunei Oud)
+- Incremental release: the source was crawled for new pages on 2026-12-01 and only the new pages were read. The 145,426 fragrance records carried over from v5.22 are unchanged
+- Photos: 644,614 → **646,142**
+- Companion parquet refreshed: user reviews 5,066,033 → **5,067,950** (+1,917, all English; the other 22 languages keep their v5.22 row counts); editorial articles 26,139 → **26,236** (+97); news comments 282,443 → **283,583** (+1,140)
+- Perfumers: 2 existing perfumers gained a `photo_url`. Perfumers with a photo: 1,444 → **1,480** (2 existing + 34 new). No other column of an existing perfumer changed
+- Brands: no brand renamed and no brand pages folded in this release; `brands.csv` still has 14 names carried by more than one id
+- No previously published perfume changed brand
+- Count columns (`brand_count`, `perfumes_count`, `fragrance_count`) re-counted
+- Derived figures re-measured against the v5.23 files: review coverage 67.9% → **67.5%** (most of the new fragrances are recent launches without reviews yet), PID references 128,381 → **128,869** (178 point to perfumes no longer in the catalogue), archived article share 59.1% → **58.9%**, reply rate **5.8%**
+
+### Fixed
+- Note translations: 222 `note_name_<lang>` cells in 22 notes were updated from the source pages. 14 notes (206 cells) now carry their own translation instead of the one of a related note that shares its page at the source — for example Cyperus Scariosus (German now Cypriol), Green Pepper, Yellow Cherry, Rooibos Red Tea, Ambertonic™ (IFF). 8 notes (16 cells) follow corrections made at the source — Ube now translated in 9 languages, 6 Turkish and 1 Dutch spelling fixes. No languages added or removed; no note ids or English names changed
+- All articles that v5.22 shipped without a publication date (NID 26,622 and above) are now dated
+
+### Known gaps
+- 21 of the 28 newest articles (NID 26,719 and above) have `date_unix = 0`: the source adds the date to the article page a few days after publication, and the next news refresh picks it up. 10,757 of 10,778 non-archived articles (99.8%) are dated
+- 9 notes new at the source carry the English name in all languages until the source translates them
+
+### Unchanged
+- Schema: every CSV header and parquet schema is identical between v5.22 and v5.23, so the 10-record previews in `samples/` are byte-identical
+
 ## [5.22.0] - 2026-11-19
 
 ### Changed
